@@ -2079,6 +2079,18 @@ static void collect_model(MODEL_REFERENCE model, const ACTOR_POSE *pose, const M
         IdentityMatrixf(&identity);
         draw->first_part = frame->part_count;
         draw->part_count = hd_pose_parts(model, pose, &identity, frame->parts + frame->part_count, rig->part_count, &sample);
+        /* interpolate facing and animated root together across compensating turns */
+        MATRIXF root = identity, inverse = identity;
+        rig_rotate(&root, 0, pose->angles[0].pitch);
+        rig_rotate(&root, 1, pose->angles[0].yaw);
+        rig_rotate(&root, 2, pose->angles[0].roll);
+        CompMatrixf(matrix, &root, &draw->matrix);
+        TransposeMatrixf(&root, &inverse);
+        for (uint32 part = 0; part < draw->part_count; part++)
+        {
+            HD_RIG_PART *record = frame->parts + draw->first_part + part;
+            CompMatrixf(&inverse, &record->matrix, &record->matrix);
+        }
         frame->part_count += draw->part_count;
         for (actor = 0; actor < ACTOR_POSE_COUNT; actor++)
             if (pose == actor_poses + actor)
@@ -2095,7 +2107,7 @@ static void collect_model(MODEL_REFERENCE model, const ACTOR_POSE *pose, const M
                 }
                 for (attachment = 0; attachment < ACTOR_POSE_MATRIX_COUNT; attachment++)
                     if (sample.attachment_mask & (1u << attachment))
-                        CompMatrixf(&draw->matrix, sample.attachment + attachment, hd.actor_pose[actor].attachment + attachment);
+                        CompMatrixf(matrix, sample.attachment + attachment, hd.actor_pose[actor].attachment + attachment);
                 hd.actor_pose[actor].attachment_mask = sample.attachment_mask;
                 break;
             }
@@ -3195,6 +3207,19 @@ static int model_matrix_blend(const HD_MODEL_DRAW *previous, const HD_MODEL_DRAW
     MATRIXF a, b, world, view;
     CompMatrixf(&previous->camera, &previous->matrix, &a);
     CompMatrixf(&current->camera, &current->matrix, &b);
+    if (current->actor < ACTOR_COUNT && current->actor_part == HD_ACTOR_SHADOW)
+    {
+        /* the centered shadow quad and texture repeat after a half-turn */
+        float alignment = 0;
+        for (uint32 row = 0; row < 3; row++)
+            alignment += a.m[row][0] * b.m[row][0] + a.m[row][2] * b.m[row][2];
+        if (alignment < 0)
+            for (uint32 row = 0; row < 3; row++)
+            {
+                a.m[row][0] = -a.m[row][0];
+                a.m[row][2] = -a.m[row][2];
+            }
+    }
     if (!matrix_blend(&a, &b, hd.render_fract, &world) || !camera_view_blend(&previous->camera, &current->camera, &view))
         return 0;
     CompMatrixf(&view, &world, result);
