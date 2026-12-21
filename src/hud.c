@@ -253,7 +253,9 @@ uint32 hud_draw_health_right(uint32 xy, uint32 idx)
     sint32 maximum = health->max >> 2, old = health->trail >> 2;
     sint32 shown = health->shown >> 2, hp = health->hp >> 2;
     uint32 x = xy & 65535, y = (sint32)xy >> 16, p, result, i;
-    PROJECTION_POINT pos = {.v = {(sint32)x, (sint32)y, 0, 0}};
+    PROJECTION_POINT pos = {
+        .v = {(sint32)x, (sint32)y, 0, 0}
+    };
     int wide = maximum > 128, special;
     POLY_G4 *poly;
     POLY_F4 *flash;

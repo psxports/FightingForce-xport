@@ -433,7 +433,20 @@ static uint32 light_pulse(COLLISION_REGION *region, sint32 idx)
 }
 
 const REGION_TRIGGER region_trigger_catalog[REGION_TRIGGER_COUNT] = {
-    {light_warm}, {light_shade}, {light_radial}, {light_g}, {light_r}, {light_strip}, {light_dark}, {light_add}, {face_angle0}, {face_angle1024}, {face_angle512}, {face_angle1536}, {use_item}, {light_pulse},
+    {light_warm},
+    {light_shade},
+    {light_radial},
+    {light_g},
+    {light_r},
+    {light_strip},
+    {light_dark},
+    {light_add},
+    {face_angle0},
+    {face_angle1024},
+    {face_angle512},
+    {face_angle1536},
+    {use_item},
+    {light_pulse},
 };
 
 static uint32 call_trigger(REGION_TRIGGER_REFERENCE target, COLLISION_REGION *region, sint32 actor)

@@ -6,7 +6,16 @@
 HIGH_SCORE high_scores[HIGH_SCORE_COUNT];
 HIGH_SCORE_WORKSPACE high_score_workspace;
 const HIGH_SCORE high_scores_defaults[HIGH_SCORE_COUNT] = {
-    {500000, {.text = "MAC"}, 0}, {400000, {.text = "NMT"}, 0}, {300000, {.text = "DAV"}, 0}, {200000, {.text = "ROB"}, 0}, {100000, {.text = "GAZ"}, 0}, {80000, {.text = "JER"}, 0}, {60000, {.text = "ADY"}, 0}, {40000, {.text = "BRI"}, 0}, {20000, {.text = "DAZ"}, 0}, {10000, {.text = "KEN"}, 0},
+    {500000, {.text = "MAC"}, 0},
+    {400000, {.text = "NMT"}, 0},
+    {300000, {.text = "DAV"}, 0},
+    {200000, {.text = "ROB"}, 0},
+    {100000, {.text = "GAZ"}, 0},
+    {80000,  {.text = "JER"}, 0},
+    {60000,  {.text = "ADY"}, 0},
+    {40000,  {.text = "BRI"}, 0},
+    {20000,  {.text = "DAZ"}, 0},
+    {10000,  {.text = "KEN"}, 0},
 };
 static const HIGH_SCORE_NAME default_name = {.text = "???"};
 

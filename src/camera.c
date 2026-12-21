@@ -5,9 +5,15 @@
 CAMERA camera;
 CAMERA_STAGE_REFERENCE camera_stage_refs[CAMERA_STAGE_COUNT];
 const CAMERA camera_defaults = {.motion = {.phase = 1024}};
-static const FIXED_VEC3 orbit_center = {.bits = {0, 0, 0xf3000000}};
-const FIXED_VEC3 camera_menu_dst = {.bits = {0, 0xff800000, 0xef800000}};
-const FIXED_VEC3 camera_options_dst = {.bits = {0, 0xf6000000, 0xf0800000}};
+static const FIXED_VEC3 orbit_center = {
+    .bits = {0, 0, 0xf3000000}
+};
+const FIXED_VEC3 camera_menu_dst = {
+    .bits = {0, 0xff800000, 0xef800000}
+};
+const FIXED_VEC3 camera_options_dst = {
+    .bits = {0, 0xf6000000, 0xf0800000}
+};
 
 /* Q16 and halfword views have an explicit little-endian binary boundary */
 _Static_assert(sizeof(FIXED_COORD) == 4, "Q16 coordinate size");
@@ -278,7 +284,9 @@ sint32 camera_orbit(void)
 {
     FUNCTION_MARKER(0x8004fa10, "GAME.EXE");
     sint32 i, n = character_menu.player_count;
-    FIXED_VEC3 pos = {.bits = {0, 0, 0}};
+    FIXED_VEC3 pos = {
+        .bits = {0, 0, 0}
+    };
     sint32 angle;
     uint32 centerx, centerz, idx;
     for (i = 0; i < n; i++)
@@ -906,8 +914,32 @@ static sint32 update_frontend(void)
 
 /* IDs preserve distinct original callbacks under identical code folding */
 const CAMERA_STAGE_HANDLER camera_stage_handlers[CAMERA_HANDLER_COUNT] = {
-    {camera_update_stage0, CAMERA_HANDLER_STAGE0}, {update_stage1, CAMERA_HANDLER_STAGE1},   {update_stage2, CAMERA_HANDLER_STAGE2},   {update_stage3, CAMERA_HANDLER_STAGE3},   {update_stage4, CAMERA_HANDLER_STAGE4},   {update_stage5, CAMERA_HANDLER_STAGE5},   {update_stage6, CAMERA_HANDLER_STAGE6},   {update_stage7, CAMERA_HANDLER_STAGE7},   {update_stage8, CAMERA_HANDLER_STAGE8},   {update_stage9, CAMERA_HANDLER_STAGE9},   {update_stage10, CAMERA_HANDLER_STAGE10}, {update_stage11, CAMERA_HANDLER_STAGE11}, {update_stage12, CAMERA_HANDLER_STAGE12},
-    {update_actor2, CAMERA_HANDLER_ACTOR2},        {update_stage14, CAMERA_HANDLER_STAGE14}, {update_stage15, CAMERA_HANDLER_STAGE15}, {update_stage16, CAMERA_HANDLER_STAGE16}, {update_stage17, CAMERA_HANDLER_STAGE17}, {update_stage18, CAMERA_HANDLER_STAGE18}, {update_stage19, CAMERA_HANDLER_STAGE19}, {update_stage20, CAMERA_HANDLER_STAGE20}, {update_stage21, CAMERA_HANDLER_STAGE21}, {update_stage22, CAMERA_HANDLER_STAGE22}, {update_stage23, CAMERA_HANDLER_STAGE23}, {update_stage24, CAMERA_HANDLER_STAGE24}, {update_frontend, CAMERA_HANDLER_FRONTEND},
+    {camera_update_stage0, CAMERA_HANDLER_STAGE0  },
+    {update_stage1,        CAMERA_HANDLER_STAGE1  },
+    {update_stage2,        CAMERA_HANDLER_STAGE2  },
+    {update_stage3,        CAMERA_HANDLER_STAGE3  },
+    {update_stage4,        CAMERA_HANDLER_STAGE4  },
+    {update_stage5,        CAMERA_HANDLER_STAGE5  },
+    {update_stage6,        CAMERA_HANDLER_STAGE6  },
+    {update_stage7,        CAMERA_HANDLER_STAGE7  },
+    {update_stage8,        CAMERA_HANDLER_STAGE8  },
+    {update_stage9,        CAMERA_HANDLER_STAGE9  },
+    {update_stage10,       CAMERA_HANDLER_STAGE10 },
+    {update_stage11,       CAMERA_HANDLER_STAGE11 },
+    {update_stage12,       CAMERA_HANDLER_STAGE12 },
+    {update_actor2,        CAMERA_HANDLER_ACTOR2  },
+    {update_stage14,       CAMERA_HANDLER_STAGE14 },
+    {update_stage15,       CAMERA_HANDLER_STAGE15 },
+    {update_stage16,       CAMERA_HANDLER_STAGE16 },
+    {update_stage17,       CAMERA_HANDLER_STAGE17 },
+    {update_stage18,       CAMERA_HANDLER_STAGE18 },
+    {update_stage19,       CAMERA_HANDLER_STAGE19 },
+    {update_stage20,       CAMERA_HANDLER_STAGE20 },
+    {update_stage21,       CAMERA_HANDLER_STAGE21 },
+    {update_stage22,       CAMERA_HANDLER_STAGE22 },
+    {update_stage23,       CAMERA_HANDLER_STAGE23 },
+    {update_stage24,       CAMERA_HANDLER_STAGE24 },
+    {update_frontend,      CAMERA_HANDLER_FRONTEND},
 };
 
 sint32 camera_update_stage(CAMERA_STAGE_REFERENCE ref)

@@ -16,7 +16,9 @@ typedef char CARD_HEADER_LAYOUT[(sizeof(CARD_HEADER) == CARD_HEADER_SIZE && offs
 typedef char CARD_DATA_LAYOUT[(sizeof(CARD_SAVE_DATA) == CARD_DATA_SIZE && sizeof(CARD_SCORE) == 12 && offsetof(CARD_SAVE_DATA, health) == 4 && offsetof(CARD_SAVE_DATA, score) == 8 && offsetof(CARD_SAVE_DATA, continue_threshold) == 16 && offsetof(CARD_SAVE_DATA, continues) == 24 && offsetof(CARD_SAVE_DATA, route_choice) == 28 && offsetof(CARD_SAVE_DATA, sound) == 32 && offsetof(CARD_SAVE_DATA, difficulty) == 37 && offsetof(CARD_SAVE_DATA, scr_offset) == 40 && offsetof(CARD_SAVE_DATA, high_score) == 44) ? 1 : -1];
 typedef char CARD_FILE_LAYOUT[(sizeof(CARD_FILE) == CARD_FILE_SIZE && offsetof(CARD_FILE, data) == CARD_HEADER_SIZE && offsetof(CARD_FILE, tail) == CARD_HEADER_SIZE + CARD_DATA_SIZE) ? 1 : -1];
 typedef char CARD_DIRECTORY_PREFIX_LAYOUT[(offsetof(DIRENTRY, attr) == 20 && offsetof(DIRENTRY, size) == 24 && CARD_DIRECTORY_NAME_SPAN == 28) ? 1 : -1];
-const CARD_STORAGE card_storage_defaults = {.preview = {-1, -1, {-1, -1}}};
+const CARD_STORAGE card_storage_defaults = {
+    .preview = {-1, -1, {-1, -1}}
+};
 
 typedef struct CARD_CHARACTER_RANGE
 {
@@ -36,7 +38,14 @@ static const uint16 punctuation_code[33] = {
 
 /* Original packed color pairs and 16x16 4-bit icon words */
 static const uint32 icon_pal[8] = {
-    0x000b0000, 0x000f0007, 0x000308bb, 0x0014155f, 0x00570000, 0x00000000, 0x00000000, 0x00000000,
+    0x000b0000,
+    0x000f0007,
+    0x000308bb,
+    0x0014155f,
+    0x00570000,
+    0x00000000,
+    0x00000000,
+    0x00000000,
 };
 
 static const char file_pattern[] = "*";

@@ -39,7 +39,22 @@ typedef struct ACTOR_ARC_RULE
 
 /* Both original readonly arc tables contain these same sixteen rules */
 static const ACTOR_ARC_RULE arc_rules[16] = {
-    {3, 7, 49, 4}, {2, 6, 50, 0}, {5, 9, 51, 0}, {8, 9, 49, 0}, {3, 9, 50, 4}, {2, 8, 51, 4}, {7, 9, 49, 0}, {6, 8, 50, 4}, {6, 9, 51, 0}, {7, 8, 49, 0}, {7, 1, 50, 4}, {3, 2, 51, 4}, {6, 1, 49, 0}, {9, 8, 50, 4}, {7, 6, 51, 0}, {5, 4, 49, 4},
+    {3, 7, 49, 4},
+    {2, 6, 50, 0},
+    {5, 9, 51, 0},
+    {8, 9, 49, 0},
+    {3, 9, 50, 4},
+    {2, 8, 51, 4},
+    {7, 9, 49, 0},
+    {6, 8, 50, 4},
+    {6, 9, 51, 0},
+    {7, 8, 49, 0},
+    {7, 1, 50, 4},
+    {3, 2, 51, 4},
+    {6, 1, 49, 0},
+    {9, 8, 50, 4},
+    {7, 6, 51, 0},
+    {5, 4, 49, 4},
 };
 
 uint32 actors_reset(void)
@@ -741,7 +756,12 @@ intptr actor_process_shock_attack(sint32 idx)
 {
     const POSE_MATRIX *matrix;
     FUNCTION_MARKER(0x80040facu, "GAME.EXE");
-    static const FIXED_VEC3 shock_points[4] = {{.val = {4194304, 0, 0}}, {.val = {262144, 4194304, 0}}, {.val = {-8388608, 0, 0}}, {.val = {-262144, 4194304, 0}}};
+    static const FIXED_VEC3 shock_points[4] = {
+        {.val = {4194304, 0, 0}},
+        {.val = {262144, 4194304, 0}},
+        {.val = {-8388608, 0, 0}},
+        {.val = {-262144, 4194304, 0}},
+    };
     FIXED_VEC3 points[4];
     uint32 x, z;
     EFFECT *shockwave;

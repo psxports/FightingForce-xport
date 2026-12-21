@@ -42,8 +42,6 @@ static const char model_vertex[] = "#define HD_VERTEX_BONE_MASK " HD_STRING_VALU
                                                                                                                                                                                                                                                                                  "layout(location=0) in vec4 aPos;\n"
                                                                                                                                                                                                                                                                                  "layout(location=1) in vec2 aUV;\n"
                                                                                                                                                                                                                                                                                  "layout(location=2) in vec4 aColor;\n"
-                                                                                                                                                                                                                                                                                 "layout(location=3) in vec4 aNormal;\n"
-                                                                                                                                                                                                                                                                                 "layout(location=4) in vec4 aExtra;\n"
                                                                                                                                                                                                                                                                                  "uniform vec4 uDraw[8];\n"
                                                                                                                                                                                                                                                                                  "uniform highp usampler2D uAux0;\n"
                                                                                                                                                                                                                                                                                  "uniform highp usampler2D uAux1;\n"
@@ -57,13 +55,13 @@ static const char model_vertex[] = "#define HD_VERTEX_BONE_MASK " HD_STRING_VALU
                                                                                                                                                                                                                                                                                  "vDepth=0.0;vFog=vec2(0.0);vUV=vec2(0.0);vRect=uvec2(0u);vTex=uvec4(0u);vColor=vec4(uDraw[4].rgb,1.0);bool clipped=outside;if(outside){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}\n"
                                                                                                                                                                                                                                                                                  "uvec4 d=uvec4(0u),e=uvec4(0u),f=uvec4(0u);uint mode=uint(uDraw[6].z);bool semi=false;if(!line){uint index=descriptor*3u+uint(uDraw[6].w);d=tableWord(uAux0,index);e=tableWord(uAux0,index+1u);f=tableWord(uAux0,index+2u);semi=(!terrain&&(d.x&1u)!=0u)||(uint(uDraw[6].x)&1u)!=0u;if((mode&HD_PASS_ORDERED)==0u&&(semi||uDraw[4].w!=0.0)){gl_Position=vec4(2.0,2.0,2.0,1.0);return;}}\n"
                                                                                                                                                                                                                                                                                  "vec3 q=viewPoint(vec4(local,float(recordFlags&HD_VERTEX_BONE_MASK)));gl_Position=projectPoint(q);vDepth=q.z;\n"
-                                                                                                                                                                                                                                                                                 "if(line){vec3 r=viewPoint(aColor);float depth=(q.z+r.z)*0.5;clipped=depth<=0.0||depth>32752.0||(q.z<1.0&&r.z<1.0);vTex.z=8192u;vColor=vec4(aNormal.xyz/255.0,1.0);\n"
+                                                                                                                                                                                                                                                                                 "if(line){vec3 r=viewPoint(aColor);float depth=(q.z+r.z)*0.5;clipped=depth<=0.0||depth>32752.0||(q.z<1.0&&r.z<1.0);vTex.z=8192u;uint rgb=uint(aUV.x);vColor=vec4(vec3(rgb&255u,(rgb>>8)&255u,(rgb>>16)&255u)/255.0,1.0);\n"
                                                                                                                                                                                                                                                                                  "if(!clipped){if(q.z<1.0)q=mix(q,r,(1.0-q.z)/(r.z-q.z));if(r.z<1.0)r=mix(r,q,(1.0-r.z)/(q.z-r.z));vec2 a=q.xy*uDraw[3].xy/q.z+uDraw[3].zw,b=r.xy*uDraw[3].xy/r.z+uDraw[3].zw;\n"
-                                                                                                                                                                                                                                                                                 "vec2 delta=(b-a)*uDraw[7].xy;float size=length(delta);vec2 dir=size>0.000001?delta/size:vec2(aExtra.x,0.0);vec2 offset=(-dir+vec2(-dir.y,dir.x)*aNormal.w)*uDraw[7].z/uDraw[7].xy;offset+=vec2(uDraw[7].w/uDraw[7].x,-uDraw[7].z/uDraw[7].y);gl_Position=vec4((a+offset)*q.z,q.z*uDraw[5].x+uDraw[5].y,q.z);\n"
+                                                                                                                                                                                                                                                                                 "vec2 delta=(b-a)*uDraw[7].xy;float size=length(delta);vec2 dir=size>0.000001?delta/size:vec2((corner&1u)!=0u?-1.0:1.0,0.0);vec2 offset=(-dir+vec2(-dir.y,dir.x)*((corner&2u)!=0u?1.0:-1.0)*((corner&1u)!=0u?-1.0:1.0))*uDraw[7].z/uDraw[7].xy;offset+=vec2(uDraw[7].w/uDraw[7].x,-uDraw[7].z/uDraw[7].y);gl_Position=vec4((a+offset)*q.z,q.z*uDraw[5].x+uDraw[5].y,q.z);\n"
                                                                                                                                                                                                                                                                                  "if((uint(uDraw[6].x)&2u)!=0u){vec3 normal=vec3(uDraw[0].y,uDraw[1].y,uDraw[2].y);vec3 ray=vec3((a+offset-uDraw[3].zw)/uDraw[3].xy,1.0);float divisor=dot(normal,ray);if(abs(divisor)>0.000001){float depth=dot(normal,q)/divisor;if(depth>=1.0)gl_Position.z=(depth*uDraw[5].x+uDraw[5].y)*(q.z/depth);}}}\n"
-                                                                                                                                                                                                                                                                                 "}else{bool flipped=(recordFlags&HD_VERTEX_FLIPPED)!=0u;uint anchorA=flipped?1u:0u,anchorB=flipped?0u:1u,anchorC=flipped?2u:3u;\n"
-                                                                                                                                                                                                                                                                                 "vec3 a=terrain?(corner==3u?q:viewPoint(vec4(terrainEnd,0.0))):(corner==anchorA?q:viewPoint(aColor));vec3 c=terrain?a:(corner==anchorC?q:viewPoint(aExtra));float distance=(a.z+c.z+uDraw[4].w)*0.5;\n"
-                                                                                                                                                                                                                                                                                 "if((recordFlags&HD_VERTEX_TWO_SIDED)==0u){vec3 b=corner==anchorB?q:viewPoint(aNormal);if(dot(a,cross(b-a,c-a))<0.0)clipped=true;}bool faded=(mode&HD_PASS_FADED)!=0u;clipped=clipped||(!terrain&&distance>32768.0)||(faded&&distance>5120.0);\n"
+                                                                                                                                                                                                                                                                                 "}else{\n"
+                                                                                                                                                                                                                                                                                 "float distance=terrain?viewPoint(vec4(terrainEnd,0.0)).z+uDraw[4].w*0.5:q.z+uDraw[4].w*0.5;\n"
+                                                                                                                                                                                                                                                                                 "bool faded=(mode&HD_PASS_FADED)!=0u;clipped=clipped||(!terrain&&distance>32768.0)||(faded&&distance>5120.0);\n"
                                                                                                                                                                                                                                                                                  "uint uv=corner==0u?(terrain?d.x:(d.x&65534u)):corner==1u?d.z:corner==2u?e.x:e.y;\n"
                                                                                                                                                                                                                                                                                  "vRect=e.zw;vUV=vec2(uv&255u,uv>>8)-vec2(vRect)+0.5;uint flags=1u|32u|256u|(terrain?512u:0u);bool raw=uDraw[5].z!=0.0;\n"
                                                                                                                                                                                                                                                                                  "if(faded){float fade=distance-3072.0;float shade=fade<=0.0?128.0:128.0-fade/16.0;vColor.rgb=vec3(floor(shade*256.0+0.5)/(255.0*256.0));raw=fade<0.0;}\n"
@@ -361,7 +359,7 @@ typedef struct HD_RESOURCES
     uint32 vram_version;
     int vram_valid;
     VID_SHADER *shader[2];
-    VID_MATERIAL *material[4][HD_BLEND_COUNT][3];
+    VID_MATERIAL *material[4][HD_BLEND_COUNT][3][3];
     VID_TEXTURE *descriptors, *poses, *ground_colors;
     uint32 pose_count;
     HD_POSE_SPAN *pose_spans;
@@ -630,10 +628,11 @@ void hd_free(void)
     {
         for (blend = 0; blend < HD_BLEND_COUNT; blend++)
             for (stp = 0; stp < 3; stp++)
-            {
-                vid_mat_free(hd.material[overlay][blend][stp]);
-                hd.material[overlay][blend][stp] = NULL;
-            }
+                for (uint32 cull = 0; cull < 3; cull++)
+                {
+                    vid_mat_free(hd.material[overlay][blend][stp][cull]);
+                    hd.material[overlay][blend][stp][cull] = NULL;
+                }
     }
     for (overlay = 0; overlay < 2; overlay++)
     {
@@ -729,12 +728,19 @@ static VID_MATERIAL *create_material(HD_BLEND blend, int overlay, uint32 stp_cla
     return material;
 }
 
-static VID_MATERIAL *material_for(HD_BLEND blend, int overlay, uint32 stp_class)
+static VID_MATERIAL *material_for(HD_BLEND blend, int overlay, uint32 stp_class, uint32 cull)
 {
     XASSERT(blend >= 0 && blend < HD_BLEND_COUNT && overlay >= 0 && overlay < 4 && stp_class < 3);
-    VID_MATERIAL **slot = &hd.material[overlay][blend][stp_class];
+    VID_MATERIAL **slot = &hd.material[overlay][blend][stp_class][cull];
     if (!*slot)
+    {
         *slot = create_material(blend, overlay, stp_class, overlay == 1 || overlay == 3, NULL);
+        if (*slot)
+        {
+            vid_mat_data(*slot)->cull = cull;
+            vid_mat_commit(*slot);
+        }
+    }
     return *slot;
 }
 
@@ -1045,7 +1051,7 @@ static void model_gpu_point(const VID_VERTEX16 *source, int rig, float value[4])
 
 static int model_gpu_update(HD_MODEL *model)
 {
-    VID_VERTEX3D *vertices = vid_mesh_data_3d(model->mesh);
+    VID_VERTEX *vertices = vid_mesh_data(model->mesh);
     if (!vertices)
         return 0;
     for (uint32 face = 0; face < model->face_count; face++)
@@ -1053,32 +1059,21 @@ static int model_gpu_update(HD_MODEL *model)
         const HD_FACE_RANGE *range = model->faces + face;
         const VID_VERTEX16 *source = model->vertices + face * 4;
         int line = range->descriptor == UINT16_MAX;
-        uint32 a = range->flags & 2 ? 1 : 0, b = range->flags & 2 ? 0 : 1, c = range->flags & 2 ? 2 : 3;
         for (uint32 corner = 0; corner < 4; corner++)
         {
-            VID_VERTEX3D *vertex = vertices + face * 4 + corner;
+            VID_VERTEX *vertex = vertices + face * 4 + corner;
+            *vertex = (VID_VERTEX){0};
             model_gpu_point(source + corner, model->rig, vertex->pos);
-            uint32 flags = (uint32)vertex->pos[3] | (corner << HD_VERTEX_CORNER_SHIFT) | ((range->flags & 1) ? HD_VERTEX_TWO_SIDED : 0) | ((range->flags & 2) ? HD_VERTEX_FLIPPED : 0) | (line ? HD_VERTEX_LINE : 0);
+            uint32 flags = (uint32)vertex->pos[3] | (corner << HD_VERTEX_CORNER_SHIFT) | (line ? HD_VERTEX_LINE : 0);
             vertex->pos[3] = (float)flags;
             vertex->uv[0] = range->descriptor;
             vertex->uv[1] = (float)face;
             if (line)
             {
                 for (uint32 axis = 0; axis < 3; axis++)
-                {
                     vertex->color[axis] = source[corner].n[axis];
-                    vertex->n[axis] = source[corner].color[axis];
-                }
                 vertex->color[3] = model->rig ? source[corner].extra[0] + 1 : 0;
-                vertex->n[3] = source[corner].extra[1];
-                vertex->extra[0] = source[corner].extra[2];
-                vertex->extra[1] = vertex->extra[2] = vertex->extra[3] = 0;
-            }
-            else
-            {
-                model_gpu_point(source + a, model->rig, vertex->color);
-                model_gpu_point(source + b, model->rig, vertex->n);
-                model_gpu_point(source + c, model->rig, vertex->extra);
+                vertex->uv[0] = (float)(source[corner].color[0] | ((uint32)source[corner].color[1] << 8) | ((uint32)source[corner].color[2] << 16));
             }
         }
     }
@@ -1101,7 +1096,7 @@ static HD_MODEL *model_build(HD_MODEL *cache, MODEL_REFERENCE model, int rigged)
     cache->source = model;
     cache->rig = rigged;
     cache->face_count = face_count;
-    cache->mesh = vid_mesh_create_3d(face_count * 4);
+    cache->mesh = vid_mesh_create(face_count * 4);
     cache->indices = vid_index_create(face_count * 6);
     cache->faces = calloc(face_count, sizeof(*cache->faces));
     if (!cache->mesh || !cache->indices || !cache->faces)
@@ -1791,7 +1786,10 @@ static uint32 snapshot_descriptors(HD_FRAME *frame)
 
 static int mutable_model_update(HD_MODEL *cache, MODEL_REFERENCE model)
 {
-    static const uint32 order[2][4] = {{0, 1, 3, 2}, {1, 0, 2, 3}};
+    static const uint32 order[2][4] = {
+        {0, 1, 3, 2},
+        {1, 0, 2, 3},
+    };
     int changed = 0;
     for (uint32 face = 0; face < cache->face_count; face++)
         for (uint32 corner = 0; corner < 4; corner++)
@@ -2200,16 +2198,16 @@ static uint32 terrain_map(const uint16 tiles[64][64])
         return UINT32_MAX;
     if (!hd.terrain_grid)
     {
-        hd.terrain_grid = vid_mesh_create_3d(256 * 4);
+        hd.terrain_grid = vid_mesh_create(256 * 4);
         if (!hd.terrain_grid)
             return UINT32_MAX;
-        VID_VERTEX3D *vertices = vid_mesh_data_3d(hd.terrain_grid);
+        VID_VERTEX *vertices = vid_mesh_data(hd.terrain_grid);
         memset(vertices, 0, 256 * 4 * sizeof(*vertices));
         for (uint32 row = 0; row < 16; row++)
             for (uint32 column = 0; column < 16; column++)
                 for (uint32 corner = 0; corner < 4; corner++)
                 {
-                    VID_VERTEX3D *vertex = vertices + (255 - row * 16 - column) * 4 + corner;
+                    VID_VERTEX *vertex = vertices + (255 - row * 16 - column) * 4 + corner;
                     vertex->pos[0] = (float)column;
                     vertex->pos[2] = (float)row;
                     vertex->pos[3] = (float)((corner << HD_VERTEX_CORNER_SHIFT) | HD_VERTEX_TWO_SIDED | HD_VERTEX_TERRAIN);
@@ -2359,7 +2357,12 @@ void hd_collect_background_gradient(float top, float bottom, uint32 top_color, u
     if (!hd.collecting)
         return;
     HD_FRAME *frame = hd.frame + hd.current_frame;
-    HD_UI_VERTEX vertices[4] = {{0, top, 0, 0, top_color}, {frame->width, top, 0, 0, top_color}, {0, bottom, 0, 0, bottom_color}, {frame->width, bottom, 0, 0, bottom_color}};
+    HD_UI_VERTEX vertices[4] = {
+        {0,            top,    0, 0, top_color   },
+        {frame->width, top,    0, 0, top_color   },
+        {0,            bottom, 0, 0, bottom_color},
+        {frame->width, bottom, 0, 0, bottom_color},
+    };
     uint32 count = frame->ui_count;
     HD_UI_LAYOUT previous = hd_ui_layout(HD_UI_STRETCH);
     hd_collect_ui(vertices, 0, 0, 0, 0, HD_UI_BACKGROUND);
@@ -2657,7 +2660,12 @@ void hd_collect_parallax(float top)
         return;
     HD_FRAME *frame = hd.frame + hd.current_frame;
     float left = 32 + (sint16)camera.angles.yaw / 64.0f - (sint32)camera.pos.x.bits / 16777216.0f;
-    const HD_UI_VERTEX vertices[4] = {{left, top, 0, 0, 0xffffff}, {left + 256, top, 256, 0, 0xffffff}, {left, top + 256, 0, 256, 0xffffff}, {left + 256, top + 256, 256, 256, 0xffffff}};
+    const HD_UI_VERTEX vertices[4] = {
+        {left,       top,       0,   0,   0xffffff},
+        {left + 256, top,       256, 0,   0xffffff},
+        {left,       top + 256, 0,   256, 0xffffff},
+        {left + 256, top + 256, 256, 256, 0xffffff},
+    };
     const TEXTURE_IMAGE image = {0, 0, 256, 256, 1, 1};
     uint32 count = frame->ui_count;
     hd_collect_ui_image(vertices, 142, 0x7c00, HD_TEX_TEXTURED | HD_TEX_RAW | HD_TEX_FILTERED, 0, HD_UI_BACKGROUND, &image);
@@ -2681,7 +2689,12 @@ void hd_collect_sky(float scroll, float top, float height, uint8 center_v, uint8
     scroll -= (sint32)(scroll / 512.0f) * 512.0f;
     frame = hd.frame + hd.current_frame;
     float width = (float)frame->width;
-    const HD_UI_VERTEX vertices[4] = {{0, top, -scroll, 0, 0xffffff}, {width, top, width - scroll, 0, 0xffffff}, {0, top + height, -scroll, height, 0xffffff}, {width, top + height, width - scroll, height, 0xffffff}};
+    const HD_UI_VERTEX vertices[4] = {
+        {0,     top,          -scroll,        0,      0xffffff},
+        {width, top,          width - scroll, 0,      0xffffff},
+        {0,     top + height, -scroll,        height, 0xffffff},
+        {width, top + height, width - scroll, height, 0xffffff},
+    };
     count = frame->ui_count;
     previous = hd_ui_layout(HD_UI_STRETCH);
     hd_collect_ui(vertices, 142, 0x7c00, HD_TEX_TEXTURED | HD_TEX_RAW | HD_TEX_SKY | HD_TEX_FILTERED, 0, HD_UI_BACKGROUND);
@@ -2729,7 +2742,12 @@ void hd_collect_ground(const uint8 colors[16384], float x, float y, float z, uin
     map->camera[3] = basis.m[0][2];
     map->camera[4] = basis.m[0][0];
     float width = (float)frame->width;
-    const HD_UI_VERTEX vertices[4] = {{0, top, 0, 0, 0xffffff}, {width, top, width, 0, 0xffffff}, {0, top + 21, 0, 15, 0xffffff}, {width, top + 21, width, 15, 0xffffff}};
+    const HD_UI_VERTEX vertices[4] = {
+        {0,     top,      0,     0,  0xffffff},
+        {width, top,      width, 0,  0xffffff},
+        {0,     top + 21, 0,     15, 0xffffff},
+        {width, top + 21, width, 15, 0xffffff},
+    };
     count = frame->ui_count;
     base = HD_GROUND_MAP_BASE + (hd.current_frame * HD_GROUND_MAP_COUNT + frame->ground_count) * HD_GROUND_MAP_WORDS;
     previous = hd_ui_layout(HD_UI_STRETCH);
@@ -3090,12 +3108,34 @@ static uint32 ordered_bucket(const HD_RIG_PART *parts, const HD_MODEL_DRAW *draw
 
 static int submit_face_range(const HD_MODEL *model, VID_INDEX *indices, uint32 first, uint32 count, const float *uniforms, HD_BLEND blend, int layer, uint32 stp)
 {
-    VID_MATERIAL *material = material_for(blend, layer, stp);
-    if (!material)
-        return 0;
     vid_uniforms(uniforms, HD_DRAW_VECTORS);
-    vid_pass(material);
-    return vid_submit(model->mesh, indices, first, count);
+    uint32 end = first + count;
+    while (first < end)
+    {
+        uint32 cull = 0, next = end;
+        if (model->faces)
+        {
+            const HD_FACE_RANGE *face = model->faces + model->face_count - 1 - first / 6;
+            cull = face->descriptor == UINT16_MAX || (face->flags & 1) ? 0 : (face->flags & 2) ? 2 : 1;
+            next = first + 6;
+            while (next < end)
+            {
+                face = model->faces + model->face_count - 1 - next / 6;
+                uint32 other = face->descriptor == UINT16_MAX || (face->flags & 1) ? 0 : (face->flags & 2) ? 2 : 1;
+                if (other != cull)
+                    break;
+                next += 6;
+            }
+        }
+        VID_MATERIAL *material = material_for(blend, layer, stp, cull);
+        if (!material)
+            return 0;
+        vid_pass(material);
+        if (!vid_submit(model->mesh, indices, first, next - first))
+            return 0;
+        first = next;
+    }
+    return 1;
 }
 
 static int submit_faces(const HD_MODEL *model, VID_INDEX *indices, uint32 count, const float *uniforms, HD_BLEND blend, int layer, uint32 stp)
@@ -3607,7 +3647,10 @@ static const HD_MODEL *trail_blend(const HD_FRAME *frame, const HD_MODEL_DRAW *c
     }
     /* retain reference vertices and write the final float displacement only once */
     VID_VERTEX16 *vertices = (VID_VERTEX16 *)model->vertices;
-    static const uint32 order[2][4] = {{0, 1, 3, 2}, {1, 0, 2, 3}};
+    static const uint32 order[2][4] = {
+        {0, 1, 3, 2},
+        {1, 0, 2, 3},
+    };
     for (uint32 face = 0; face < face_count; face++)
     {
         const MODEL_FACE_RECORD *record = slot->faces + face;

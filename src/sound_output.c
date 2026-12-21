@@ -22,7 +22,12 @@ typedef struct SOUND_REVERB_PRESET
     sint32 feedback;
 } SOUND_REVERB_PRESET;
 
-static const SOUND_REVERB_PRESET presets[SOUND_REVERB_PRESET_COUNT] = {{0, 2816, 2816, 1, 8191, 16383}, {1, 8191, 8191, 1, 8191, 16383}, {1, 16383, 16383, 5, 16383, 32767}, {1, 8191, 8191, 5, 12287, 32767}};
+static const SOUND_REVERB_PRESET presets[SOUND_REVERB_PRESET_COUNT] = {
+    {0, 2816,  2816,  1, 8191,  16383},
+    {1, 8191,  8191,  1, 8191,  16383},
+    {1, 16383, 16383, 5, 16383, 32767},
+    {1, 8191,  8191,  5, 12287, 32767},
+};
 
 const SOUND_SETTINGS sound_settings_defaults = {SOUND_FLAG_STEREO, 255, 255};
 SOUND_SETTINGS sound_settings;
@@ -31,7 +36,10 @@ uint32 sound_reverb_configured;
 sint32 sound_reverb_reset(void)
 {
     FUNCTION_MARKER(0x800569dc, "GAME.EXE");
-    SpuReverbAttr attr = {1, 0, {0, 0}, 0, 0};
+    SpuReverbAttr attr = {
+        1, 0, {0, 0},
+          0, 0
+    };
     SpuHeapBinding binding = {0};
     SpuReverbControl reverb;
     sint32 result;
@@ -145,7 +153,13 @@ sint32 sound_output_init(void)
 {
     FUNCTION_MARKER(0x80056bc8, "GAME.EXE");
     SpuVoiceAttr *slot = sound_voice_next_attributes();
-    SpuCommonAttr common = {0x2c3, {0x3fff, 0x3fff}, {0, 0}, {0, 0}, {{0x3fff, 0x3fff}, 0, 1}, {{0, 0}, 0, 0}};
+    SpuCommonAttr common = {
+        0x2c3, {0x3fff, 0x3fff},
+         {0, 0},
+         {0, 0},
+         {{0x3fff, 0x3fff}, 0, 1},
+         {{0, 0}, 0, 0}
+    };
     sound_reverb_reset();
     sound_device_init();
     sound_heap_init(SOUND_HEAP_LIMIT, sound_heap_recs);

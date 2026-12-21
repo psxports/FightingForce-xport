@@ -1098,7 +1098,12 @@ sint32 scene_run_ending_disp(void)
         poly->p[2].y = 256;
         poly->p[3].x = 320;
         poly->p[3].y = 256;
-        const HD_UI_VERTEX background[4] = {{0, 0, 0, 0, 0}, {320, 0, 0, 0, 0}, {0, 256, 0, 0, 0}, {320, 256, 0, 0, 0}};
+        const HD_UI_VERTEX background[4] = {
+            {0,   0,   0, 0, 0},
+            {320, 0,   0, 0, 0},
+            {0,   256, 0, 0, 0},
+            {320, 256, 0, 0, 0},
+        };
         hd_collect_ui(background, 0, 0, 0, 0, HD_UI_BACKGROUND);
         render_ot_insert(render_buffers.ot_addr, packet);
         transform_identity();

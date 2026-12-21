@@ -322,10 +322,10 @@ static void game_initialize(void)
     game_tables_init();
     game_tables_init_vehicles();
     game_tables_init_extra();
+    card_settings_load_dialog();
     disp_initialize();
     render_buffers_select();
     localization_load();
-    card_backend_read(0, NULL, 0);
     pad_refresh_ports();
 }
 

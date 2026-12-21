@@ -9,7 +9,12 @@ static const sint8 lightning_pattern[40] = {
 
 static void collect_gradient(float top, float bottom, uint32 top_color, uint32 bottom_color)
 {
-    const HD_UI_VERTEX vertices[4] = {{0, top, 0, 0, top_color}, {320, top, 0, 0, top_color}, {0, bottom, 0, 0, bottom_color}, {320, bottom, 0, 0, bottom_color}};
+    const HD_UI_VERTEX vertices[4] = {
+        {0,   top,    0, 0, top_color   },
+        {320, top,    0, 0, top_color   },
+        {0,   bottom, 0, 0, bottom_color},
+        {320, bottom, 0, 0, bottom_color},
+    };
     HD_UI_LAYOUT previous = hd_ui_layout(HD_UI_STRETCH);
     hd_collect_ui(vertices, 0, 0, 0, 0, HD_UI_BACKGROUND);
     hd_ui_layout(previous);
@@ -407,7 +412,12 @@ sint32 background_draw_lightning(void)
         poly->p[3].xy = (256u << 16) | 320;
         render_ot_insert(render_buffers.ot_addr + 8188, p);
         render_insert_tex_page(206, 2047);
-        const HD_UI_VERTEX overlay[4] = {{0, 0, 0, 0, 0x808080}, {320, 0, 0, 0, 0x808080}, {0, 256, 0, 0, 0x808080}, {320, 256, 0, 0, 0x808080}};
+        const HD_UI_VERTEX overlay[4] = {
+            {0,   0,   0, 0, 0x808080},
+            {320, 0,   0, 0, 0x808080},
+            {0,   256, 0, 0, 0x808080},
+            {320, 256, 0, 0, 0x808080},
+        };
         HD_UI_LAYOUT previous = hd_ui_layout(HD_UI_STRETCH);
         hd_collect_ui(overlay, 206, 0, HD_TEX_SEMI, 2047, HD_UI_OVERLAY);
         hd_ui_layout(previous);

@@ -43,34 +43,18 @@ static void vblank_callback(void)
     hd_vblank();
 }
 
-/* 5717C. IRQ/card BIOS lifecycle calls do not execute on Windows; card events
- * are WIP. Host polling replaces InitPAD/StartPAD and ChangeClearPAD(0).
- * _bu_init and InitCARD/StartCARD have no storage behind them. */
 sint32 game_init_devices(void)
 {
     FUNCTION_MARKER(0x8005717c, "GAME.EXE");
-    static const uint32 spec[4] = {4, 0x8000, 0x100, 0x2000};
-    uint32 i;
-    sint32 result = 0;
-    ResetCallback();              /* 75C14: native scheduling belongs to the window loop. */
-    ++platform_boundary_calls[1]; /* WIP729DC CdInit: host assets need no drive reset. */
+    ResetCallback();
+    ++platform_boundary_calls[1];
     CdSetDebug(0);
-    card_backend_reset_events();
-    for (i = 0; i < 8; i++)
-        card_storage.event[i / CARD_EVENT_COUNT][i % CARD_EVENT_COUNT] = card_backend_open_event(i < 4 ? 0xf4000001 : 0xf0000011, spec[i & 3], 0x2000, 0);
-    card_backend_init(0);
     pad_host_init();
-    card_backend_start();
-    ++platform_boundary_calls[0]; /* WIP _bu_init. */
-    pad_host.enabled = 1;         /* SKIP6D178 StartPAD wrapper */
-    {
-        sint32 checked_result = ResetGraph(0);
-        XASSERT(checked_result >= 0);
-    }
+    pad_host.enabled = 1;
+    sint32 result = ResetGraph(0);
+    XASSERT(result >= 0);
     gpu_reset_graph_state();
     SetGraphDebug(0);
-    for (i = 0; i < 8; i++)
-        result = card_backend_enable_event(card_storage.event[i / CARD_EVENT_COUNT][i % CARD_EVENT_COUNT]);
     return result;
 }
 
@@ -191,7 +175,12 @@ static uint32 finish_overlay(uint32 p, uint16 page)
 
 static void collect_overlay(uint32 color, uint16 page)
 {
-    const HD_UI_VERTEX vertices[4] = {{0, 0, 0, 0, color}, {320, 0, 0, 0, color}, {0, 256, 0, 0, color}, {320, 256, 0, 0, color}};
+    const HD_UI_VERTEX vertices[4] = {
+        {0,   0,   0, 0, color},
+        {320, 0,   0, 0, color},
+        {0,   256, 0, 0, color},
+        {320, 256, 0, 0, color},
+    };
     HD_UI_LAYOUT previous = hd_ui_layout(HD_UI_STRETCH);
     hd_collect_ui(vertices, page, 0, HD_TEX_SEMI, 2047, HD_UI_OVERLAY);
     hd_ui_layout(previous);

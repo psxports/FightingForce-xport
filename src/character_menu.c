@@ -7,7 +7,15 @@ static const char pair_names_german[] = "%s UND %s";
 static const char pair_names_english[] = "%s AND %s";
 
 CHARACTER_MENU character_menu;
-const CHARACTER_MENU character_menu_defaults = {{1, 2}, 0, 0, 0, 0, 0, 0};
+const CHARACTER_MENU character_menu_defaults = {
+    {1, 2},
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+};
 const uint32 character_menu_types[CHARACTER_MENU_ACTOR_COUNT] = {3, 0, 1, 2};
 
 /* Return one only if the candidate is absent */

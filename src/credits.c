@@ -45,7 +45,12 @@ uint32 credits_run(void)
         poly->p[2].y = 256;
         poly->p[3].x = 320;
         poly->p[3].y = 256;
-        const HD_UI_VERTEX background[4] = {{0, 0, 0, 0, 0}, {320, 0, 0, 0, 0}, {0, 256, 0, 0, 0}, {320, 256, 0, 0, 0}};
+        const HD_UI_VERTEX background[4] = {
+            {0,   0,   0, 0, 0},
+            {320, 0,   0, 0, 0},
+            {0,   256, 0, 0, 0},
+            {320, 256, 0, 0, 0},
+        };
         hd_collect_ui(background, 0, 0, 0, 0, HD_UI_BACKGROUND);
         render_ot_insert(render_buffers.ot_addr, p);
         spr = tex_map[(uint32)tex_grps[slide + 1].first_tex];

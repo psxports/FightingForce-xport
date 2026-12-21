@@ -196,7 +196,6 @@
     <ClCompile Include="..\..\high_scores.c" />
     <ClCompile Include="..\..\localization.c" />
     <ClCompile Include="..\..\card_dialog.c" />
-    <ClCompile Include="..\..\card_storage.c" />
     <ClCompile Include="..\..\game_settings.c" />
     <ClCompile Include="..\..\display.c" />
     <ClCompile Include="..\..\options_menu.c" />

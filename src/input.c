@@ -12,9 +12,9 @@ RESOURCE_FILE demo_file;
 const DEMO_STATE demo_defaults = {0, 0xffffffffu, DEMO_COUNT};
 
 const DEMO_CONFIG demo_config[DEMO_COUNT] = {
-    {0, 0, {0, 0xffffffffu}, 110},
-    {0, 2, {1, 0xffffffffu}, 111},
-    {0, 9, {3, 0xffffffffu}, 112},
+    {0, 0,  {0, 0xffffffffu}, 110},
+    {0, 2,  {1, 0xffffffffu}, 111},
+    {0, 9,  {3, 0xffffffffu}, 112},
     {0, 10, {2, 0xffffffffu}, 113},
 };
 
@@ -201,7 +201,16 @@ playback_exit:
 
 PAD_ACTION_STATE pad_action;
 
-const uint8 pad_bindings[PAD_SCHEME_COUNT][PAD_BIND_COUNT] = {{0, 1, 2, 3, 4, 5}, {2, 0, 3, 1, 4, 5}, {0, 2, 3, 1, 4, 5}, {2, 0, 1, 3, 4, 5}, {0, 1, 2, 3, 5, 4}, {2, 0, 3, 1, 5, 4}, {0, 2, 3, 1, 5, 4}, {2, 0, 1, 3, 5, 4}};
+const uint8 pad_bindings[PAD_SCHEME_COUNT][PAD_BIND_COUNT] = {
+    {0, 1, 2, 3, 4, 5},
+    {2, 0, 3, 1, 4, 5},
+    {0, 2, 3, 1, 4, 5},
+    {2, 0, 1, 3, 4, 5},
+    {0, 1, 2, 3, 5, 4},
+    {2, 0, 3, 1, 5, 4},
+    {0, 2, 3, 1, 5, 4},
+    {2, 0, 1, 3, 5, 4},
+};
 
 static uint8 *pad_action_slot(uint32 player, PAD_BIND binding)
 {

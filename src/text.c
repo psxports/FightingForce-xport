@@ -325,7 +325,9 @@ sint32 text_width(const char *text)
 sint32 text_draw(const char *text, sint32 x, sint32 y)
 {
     FUNCTION_MARKER(0x80061b7c, "GAME.EXE");
-    PROJECTION_POINT pos = {.v = {x, y, 0, 0}};
+    PROJECTION_POINT pos = {
+        .v = {x, y, 0, 0}
+    };
     /* TODO: Investigate missing native text at the original first read */
     XASSERT(text);
     uint8 character = (uint8)*text;
@@ -364,7 +366,9 @@ sint32 text_center(const char *text, sint32 y)
 uint32 text_draw_logo(sint32 x, sint32 y)
 {
     FUNCTION_MARKER(0x80061c68, "GAME.EXE");
-    PROJECTION_POINT pos = {.v = {x, y, 16, 0}};
+    PROJECTION_POINT pos = {
+        .v = {x, y, 16, 0}
+    };
     uint32 texture = tex_map[(uint32)tex_grps[TEXTURE_GROUP_LOGO].first_tex];
     uint32 result = spr_draw(&pos, texture);
     hd_collect_ui_sprite(pos.x, pos.y, texture, (uint32)depth_table[4] >> 2);
@@ -443,7 +447,9 @@ sint32 text_draw_gradient(const char *text, sint32 x, sint32 y, const TEXT_GRADI
 uint32 text_draw_digits(const char *text, uint32 capacity, sint32 x, sint32 y)
 {
     FUNCTION_MARKER(0x80061d0c, "GAME.EXE");
-    PROJECTION_POINT pos = {.v = {x, y, 0, 0}};
+    PROJECTION_POINT pos = {
+        .v = {x, y, 0, 0}
+    };
     uint32 character, idx = 0;
     XASSERT(text && capacity);
     character = (uint8)text[idx];

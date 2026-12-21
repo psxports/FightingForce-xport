@@ -40,8 +40,8 @@ typedef struct DIRECTION_QUADRANT
 
 static const DIRECTION_QUADRANT quadrants[DIRECTION_QUADRANT_COUNT] = {
     {16383, 16384},
-    {0, 0},
-    {0, 32768},
+    {0,     0    },
+    {0,     32768},
     {16383, 49152},
 };
 

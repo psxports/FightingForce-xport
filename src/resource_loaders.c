@@ -2068,7 +2068,11 @@ const RESOURCE_LOADER resource_loaders[RESOURCE_LOADER_COUNT] = {
 };
 
 const RESOURCE_LOADER *const player_resource_loaders[PLAYER_RESOURCE_COUNT] = {
-    resource_loaders + RESOURCE_LOADER_HAWK, resource_loaders + RESOURCE_LOADER_MACE, resource_loaders + RESOURCE_LOADER_SMASHER, resource_loaders + RESOURCE_LOADER_ALANA, resource_loaders + RESOURCE_LOADER_HAWK2,
+    resource_loaders + RESOURCE_LOADER_HAWK,
+    resource_loaders + RESOURCE_LOADER_MACE,
+    resource_loaders + RESOURCE_LOADER_SMASHER,
+    resource_loaders + RESOURCE_LOADER_ALANA,
+    resource_loaders + RESOURCE_LOADER_HAWK2,
 };
 
 /* Consolidated model, player and texture dispatch; numeric targets stay in diagnostics */

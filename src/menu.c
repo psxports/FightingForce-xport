@@ -30,7 +30,7 @@ MENU menu;
 MENU_TEXT menu_text;
 const MENU menu_defaults = {
     .ambient_voice = {18, 19},
-    .main_row_count = {2, 3},
+    .main_row_count = {2,  3 },
     .main_gradient = TEXT_GRADIENT_ACTIVE_INIT,
     .message_gradient = TEXT_GRADIENT_ACTIVE_INIT,
     .question_gradient = TEXT_GRADIENT_ACTIVE_INIT,
@@ -75,7 +75,12 @@ uint32 language_menu_draw(void)
         spr->rgbc.b = 128;
         float x = (float)(128 * i), width = i == 2 ? 64.0f : 128.0f;
         float u = (float)desc->uv0.u, v = (float)desc->uv0.v;
-        const HD_UI_VERTEX image[4] = {{x, -7, u, v, 0x808080}, {x + width, -7, u + width, v, 0x808080}, {x, 248, u, v + 255, 0x808080}, {x + width, 248, u + width, v + 255, 0x808080}};
+        const HD_UI_VERTEX image[4] = {
+            {x,         -7,  u,         v,       0x808080},
+            {x + width, -7,  u + width, v,       0x808080},
+            {x,         248, u,         v + 255, 0x808080},
+            {x + width, 248, u + width, v + 255, 0x808080},
+        };
         hd_collect_ui_image(image, desc->tpage, desc->clut, HD_TEX_TEXTURED | HD_TEX_FILTERED, 1, HD_UI_BACKGROUND, tex_images + desc_idx + i);
         render_ot_insert(render_buffers.ot_addr + 4, p);
         render_insert_tex_page((sint32)(sint16)desc->tpage, 1);
@@ -95,7 +100,12 @@ uint32 language_menu_draw(void)
     poly->p[2].y = 256;
     poly->p[3].x = 320;
     poly->p[3].y = 256;
-    const HD_UI_VERTEX background[4] = {{0, 0, 0, 0, 0}, {320, 0, 0, 0, 0}, {0, 256, 0, 0, 0}, {320, 256, 0, 0, 0}};
+    const HD_UI_VERTEX background[4] = {
+        {0,   0,   0, 0, 0},
+        {320, 0,   0, 0, 0},
+        {0,   256, 0, 0, 0},
+        {320, 256, 0, 0, 0},
+    };
     hd_collect_ui(background, 0, 0, 0, 0, HD_UI_BACKGROUND);
     render_ot_insert(render_buffers.ot_addr, p);
     pal = game_settings.language == GAME_LANGUAGE_ENGLISH ? &text_active_gradient : &text_inactive_gradient;
@@ -240,7 +250,12 @@ static uint32 menu_dim_backdrop(void)
         spr->rgbc.b = 32;
         float x = (float)(128 * i), width = i == 2 ? 64.0f : 128.0f;
         float u = (float)desc->uv0.u, v = (float)desc->uv0.v;
-        const HD_UI_VERTEX image[4] = {{x, -7, u, v, 0x202020}, {x + width, -7, u + width, v, 0x202020}, {x, 248, u, v + 255, 0x202020}, {x + width, 248, u + width, v + 255, 0x202020}};
+        const HD_UI_VERTEX image[4] = {
+            {x,         -7,  u,         v,       0x202020},
+            {x + width, -7,  u + width, v,       0x202020},
+            {x,         248, u,         v + 255, 0x202020},
+            {x + width, 248, u + width, v + 255, 0x202020},
+        };
         hd_collect_ui_image(image, desc->tpage, desc->clut, HD_TEX_TEXTURED | HD_TEX_FILTERED, 1, HD_UI_BACKGROUND, tex_images + desc_idx + i);
         render_ot_insert(render_buffers.ot_addr + 4, p);
         render_insert_tex_page((sint32)(sint16)desc->tpage, 1);
@@ -261,7 +276,12 @@ static uint32 menu_dim_backdrop(void)
     poly->p[2].y = 256;
     poly->p[3].x = 320;
     poly->p[3].y = 256;
-    const HD_UI_VERTEX background[4] = {{0, 0, 0, 0, 0}, {320, 0, 0, 0, 0}, {0, 256, 0, 0, 0}, {320, 256, 0, 0, 0}};
+    const HD_UI_VERTEX background[4] = {
+        {0,   0,   0, 0, 0},
+        {320, 0,   0, 0, 0},
+        {0,   256, 0, 0, 0},
+        {320, 256, 0, 0, 0},
+    };
     hd_collect_ui(background, 0, 0, 0, 0, HD_UI_BACKGROUND);
     return render_ot_insert(render_buffers.ot_addr, p);
 }
@@ -813,7 +833,12 @@ uint32 menu_draw_title_backdrop(void)
         spr->rgbc.b = 128;
         float x = (float)(128 * i), width = i == 2 ? 64.0f : 128.0f;
         float u = (float)desc->uv0.u, v = (float)desc->uv0.v;
-        const HD_UI_VERTEX image[4] = {{x, -7, u, v, 0x808080}, {x + width, -7, u + width, v, 0x808080}, {x, 248, u, v + 255, 0x808080}, {x + width, 248, u + width, v + 255, 0x808080}};
+        const HD_UI_VERTEX image[4] = {
+            {x,         -7,  u,         v,       0x808080},
+            {x + width, -7,  u + width, v,       0x808080},
+            {x,         248, u,         v + 255, 0x808080},
+            {x + width, 248, u + width, v + 255, 0x808080},
+        };
         hd_collect_ui_image(image, desc->tpage, desc->clut, HD_TEX_TEXTURED | HD_TEX_FILTERED, 1, HD_UI_BACKGROUND, tex_images + desc_idx + i);
         render_ot_insert(render_buffers.ot_addr + 4, p);
         render_insert_tex_page((sint16)desc->tpage, 1);
@@ -835,7 +860,12 @@ uint32 menu_draw_title_backdrop(void)
     poly->p[2].y = 256;
     poly->p[3].x = 320;
     poly->p[3].y = 256;
-    const HD_UI_VERTEX background[4] = {{0, 0, 0, 0, 0}, {320, 0, 0, 0, 0}, {0, 256, 0, 0, 0}, {320, 256, 0, 0, 0}};
+    const HD_UI_VERTEX background[4] = {
+        {0,   0,   0, 0, 0},
+        {320, 0,   0, 0, 0},
+        {0,   256, 0, 0, 0},
+        {320, 256, 0, 0, 0},
+    };
     hd_collect_ui(background, 0, 0, 0, 0, HD_UI_BACKGROUND);
     return render_ot_insert(render_buffers.ot_addr, p);
 }
