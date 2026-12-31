@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "game.h"
+#include "netplay.h"
 
 const char continue_count_format[] = "%sS = %d";
 
@@ -342,8 +343,10 @@ pause_run:
 uint32 level_draw_fade_step(sint32 level)
 {
     FUNCTION_MARKER(0x8001453cu, "GAME.EXE");
+    netplay_view_begin();
     frame_prepare();
     disp_draw_scene();
+    netplay_view_end();
     stage_update_world();
     hud_update();
     return disp_fade_from_origin(level);

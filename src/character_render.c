@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "game.h"
+#include "netplay.h"
 #include "hd.h"
 
 ITEM_CORRECTION item_corrections[DYNAMIC_ITEM_TYPE_COUNT];
@@ -442,7 +443,8 @@ static void actor_body(uint32 idx, sint32 type, int player)
     z = pos->z.bits;
     camera_z = camera.pos.z.bits;
     transform_translate(x - camera_x, y + height - camera_y, z - camera_z);
-    if ((!player && type == 51) || transform_origin_visible())
+    /* actor visibility also controls held objects, combat flags and effects */
+    if (netplay_active() || (!player && type == 51) || transform_origin_visible())
     {
         status->flags = status->flags & ~ACTOR_CULLED;
         XASSERT(idx < ACTOR_COUNT);
@@ -467,6 +469,22 @@ static void actor_body(uint32 idx, sint32 type, int player)
         hd_actor_part(idx, HD_ACTOR_LEFT);
         actor_other_item(idx, color, 1, player);
         transform_pop();
+#if USE_NET
+        /* hit tests read the joint positions written by the model transform */
+        if (netplay_active())
+        {
+            const FIXED_VEC3 *eye = netplay_shared_eye();
+            transform_push();
+            transform_translate(pos->x.bits - eye->x.bits, pos->y.bits + height - eye->y.bits, pos->z.bits - eye->z.bits);
+            if (!player && type == 51)
+                transform_yaw(32768);
+            transform_yaw(yaw);
+            transform_translate(0, y, z);
+            model_transform_pose(model_refs[(uint32)type], &actor_poses[idx]);
+            transform_pop();
+            transform_pop();
+        }
+#endif
         transform_push();
         x = pos->x.bits;
         camera_x = camera.pos.x.bits;

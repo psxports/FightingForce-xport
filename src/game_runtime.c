@@ -2,6 +2,7 @@
 #include <setjmp.h>
 
 #include "game.h"
+#include "netplay.h"
 #include "psx_gpu.h"
 #include "sound_device.h"
 #include "movies.h"
@@ -69,6 +70,13 @@ sint32 frame_update(void)
         frame_clock_stop();
         longjmp(menu_exit, 1);
     }
+#if USE_NET
+    if (netplay_active() && !netplay_world_boundary())
+    {
+        frame_clock_stop();
+        longjmp(menu_exit, 1);
+    }
+#endif
     float phase = frame_clock_sample(&field);
     for (uint32 steps = 0; steps < 8 && field - frame_clock.field >= 2; steps++)
     {
@@ -94,6 +102,13 @@ enum
 static void return_to_frontend(void)
 {
     frame_clock_stop();
+#if USE_NET
+    if (netplay_active())
+    {
+        netplay_exit_match();
+        longjmp(menu_exit, 1);
+    }
+#endif
     if (gameplay_exit_active)
         longjmp(gameplay_exit, 1);
     longjmp(menu_exit, 2);
@@ -101,6 +116,13 @@ static void return_to_frontend(void)
 
 static void poll_host_pads(void)
 {
+#if USE_NET
+    if (netplay_restart_pending())
+    {
+        frame_clock_stop();
+        longjmp(menu_exit, 1);
+    }
+#endif
     uint32 pad0 = PadRead(0), pad1 = PadRead(1);
     if (xport_isquit())
     {
@@ -108,6 +130,13 @@ static void poll_host_pads(void)
         longjmp(menu_exit, 1);
     }
     pad_host_publish(2, ((pad0 & 255) << 8) | ((pad0 >> 8) & 255), ((pad1 & 255) << 8) | ((pad1 >> 8) & 255));
+#if USE_NET
+    if (netplay_active() && !netplay_exchange())
+    {
+        frame_clock_stop();
+        longjmp(menu_exit, 1);
+    }
+#endif
 }
 
 void pause_refresh_pad(void)
@@ -174,6 +203,7 @@ uint32 frame_prepare(void)
     hd_frame_end(frame_clock.active && !game_pause_flags && !frame_clock.paused ? HD_PRESENT_DEFERRED : 1, parity);
     render_ot_init(render_buffers.ot_addr);
     hd_collect_begin((float)(xport_gte_read_control(26) & 65535u), (sint32)xport_gte_read_control(24) / 65536.0f, (sint32)xport_gte_read_control(25) / 65536.0f, disp->disp.w, disp->disp.h);
+    netplay_status();
     return frame_draw_scene();
 }
 
@@ -344,7 +374,11 @@ int game_run(void)
         game_services.frontend_frame = title_host_frame;
         if (menu_run())
             demo_select_next();
-        if (game_session.stage == 0 && demo.cur_idx == 0xffffffff)
+#if USE_NET
+        if (netplay_restart_pending())
+            return 9;
+#endif
+        if (!netplay_restoring() && game_session.stage == 0 && demo.cur_idx == 0xffffffff)
             sequence_run(0, sequence_prepare_frame);
         for (;;)
         {
@@ -359,6 +393,13 @@ int game_run(void)
             if (gameplay_continue(result))
                 break;
         }
+#if USE_NET
+        if (netplay_active())
+        {
+            netplay_exit_match();
+            return 9;
+        }
+#endif
     }
 }
 
@@ -391,7 +432,8 @@ static int frontend_run_impl(void)
         goto done;
     }
 #if !defined(AP_WEB)
-    movie_play_intro();
+    if (!netplay_skip_intro())
+        movie_play_intro();
     if (xport_isquit())
         goto done;
     /* Reset native owners after the original loader's movie handoff */
@@ -464,6 +506,14 @@ done:
 int frontend_run(void)
 {
     int result = frontend_run_impl();
+#if USE_NET
+    while (netplay_restart_pending() && !xport_isquit())
+    {
+        netplay_restart();
+        result = frontend_run_impl();
+    }
+    netplay_close();
+#endif
     /* A host quit is not a failed game initialization */
     return result == 9 && xport_isquit() ? 0 : result;
 }

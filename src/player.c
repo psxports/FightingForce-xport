@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "game.h"
+#include "netplay.h"
 #include "diagnostics.h"
 
 PLAYER_SCORE player_scores[PLAYER_COUNT];
@@ -441,7 +442,7 @@ sint32 player_step_exceeds_bounds(sint32 idx)
         step = actor_movement[idx].speed;
     else
         return 0;
-    if (game_session.player_count != 2)
+    if (netplay_active() || game_session.player_count != 2)
         return 0;
     yaw = actor_orientation[idx].yaw;
     other_idx = 1u - idx;

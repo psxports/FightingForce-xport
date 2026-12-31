@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "game.h"
+#include "netplay.h"
 
 CARD_TEXT_WORKSPACES card_text;
 CARD_DIALOG card_dialog;
@@ -34,6 +35,8 @@ static uint32 save_checksum(const CARD_SAVE_DATA *data)
 static sint32 read_save(void)
 {
     GAME_SAVE_FILE file;
+    if (netplay_active())
+        return 0;
     sint32 size = xport_load(&file, sizeof(file));
     if (!size)
     {
@@ -52,6 +55,8 @@ static sint32 read_save(void)
 
 static sint32 write_save(void)
 {
+    if (netplay_active())
+        return 0;
     GAME_SAVE_FILE file = {
         {'F', 'F', 'S', 'V'},
         1

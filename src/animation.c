@@ -3,6 +3,7 @@
 #include <stdlib.h>
 
 #include "game.h"
+#include "netplay.h"
 
 ACTOR_ANIMATION actor_animations[ACTOR_COUNT];
 
@@ -172,7 +173,7 @@ sint32 animation_update_motion(sint32 idx)
     }
     if (!actor_lifecycle[idx].delay && actor_types[idx] != 51 && playback->id != 130)
         actor_correct_obstacles(idx, &x, &z);
-    if ((sint32)game_session.player_count >= 2 && idx < 2)
+    if (!netplay_active() && (sint32)game_session.player_count >= 2 && idx < 2)
     {
         other_idx = 1u - idx;
         distance = math_distance_newton((sint32)x >> 16, (sint32)z >> 16, actor_positions[other_idx].x.whole, actor_positions[other_idx].z.whole);

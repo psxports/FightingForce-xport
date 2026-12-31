@@ -39,6 +39,11 @@
     <WholeProgramOptimization>true</WholeProgramOptimization>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <USE_NET Condition="'$(USE_NET)'==''">1</USE_NET>
+    <UseXcrt Condition="'$(USE_NET)'=='1'">false</UseXcrt>
+  </PropertyGroup>
+  <Import Project="..\..\..\..\xport\src\platform\win\net.props" />
   <ImportGroup Label="ExtensionSettings">
     <Import Project="$(VCTargetsPath)\BuildCustomizations\masm.props" />
   </ImportGroup>
@@ -105,6 +110,9 @@
     <ClCompile Include="..\..\game_main.c" />
     <ClCompile Include="..\..\diagnostics.c" />
     <ClCompile Include="..\..\game_runtime.c" />
+    <ClCompile Include="..\..\netplay.c" Condition="'$(USE_NET)'=='1'" />
+    <ClCompile Include="..\..\netplay_world.c" Condition="'$(USE_NET)'=='1'" />
+    <ClInclude Include="..\..\netplay.h" />
     <ClCompile Include="..\..\..\..\xport\src\platform\win\main.c">
       <PreprocessorDefinitions>SHORT_NAME="FF";%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ObjectFileName>$(IntDir)xport_main.obj</ObjectFileName>

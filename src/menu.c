@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "game.h"
+#include "netplay.h"
 #include "hd.h"
 #include "psx_gpu.h"
 #include "platform.h"
@@ -562,6 +563,10 @@ sint32 menu_finish_selection(sint32 skip_scene)
     for (i = 0; i < (sint32)count; i++)
         actor_types[i] = (uint16)character_menu_types[character_menu.sel[i]];
     game_session.stage = (game_settings.flags & GAME_FLAG_EXTENDED_OPTIONS) ? game_settings.start_stage : 0;
+#if USE_NET
+    if (netplay_active())
+        game_session.stage = netplay_start_stage();
+#endif
     demo.cur_idx = 0xffffffff;
     game_session.player_count = character_menu.player_count;
     return 1;
@@ -597,6 +602,13 @@ sint32 menu_draw_primary_pad_notice(sint32 y)
 sint32 main_menu_update(void)
 {
     FUNCTION_MARKER(0x80050270, "GAME.EXE");
+#if USE_NET
+    if (netplay_active())
+    {
+        netplay_exit_match();
+        return 0;
+    }
+#endif
     uint32 phase = menu.color_phase, mode, frame, menu_count, other_count, stamp;
     uint32 *counts;
     int i, k;
@@ -628,6 +640,10 @@ sint32 main_menu_update(void)
     counts = menu.main_row_count + mode;
     menu.main_row_count[0] = menu_count;
     menu.main_row_count[1] = other_count;
+#if USE_NET
+    uint32 multiplayer_row = *counts - 1;
+    ++*counts;
+#endif
     menu_count = *counts;
     if ((sint32)menu_count > 0)
     {
@@ -637,8 +653,20 @@ sint32 main_menu_update(void)
         {
             const char *text;
             const TEXT_GRADIENT *color;
-            XASSERT(mode < MAIN_MENU_MODE_COUNT && i >= 0 && i < LOCALIZED_MAIN_ROW_COUNT);
-            text = localization.main_menu[mode][i];
+#if USE_NET
+            if ((uint32)i == multiplayer_row)
+                text = "MULTIPLAYER";
+            else
+#endif
+            {
+                int row = i;
+#if USE_NET
+                if ((uint32)i > multiplayer_row)
+                    row--;
+#endif
+                XASSERT(mode < MAIN_MENU_MODE_COUNT && row >= 0 && row < LOCALIZED_MAIN_ROW_COUNT);
+                text = localization.main_menu[mode][row];
+            }
             sint32 x = 160u - (text_width(text) >> 1);
             color = menu.sel_row == (uint32)i ? &menu.main_gradient : &text_inactive_gradient;
             text_draw_gradient(text, x, y, color);
@@ -700,32 +728,20 @@ sint32 main_menu_update(void)
         {
             uint32 start = 0, options = 0;
             selection = menu.sel_row;
+#if USE_NET
+            if (selection == multiplayer_row)
+            {
+                menu_play_confirm_sound();
+                netplay_menu_open();
+                return 0;
+            }
+#endif
             if (!selection && !i)
                 start = 1;
-            else
-            {
-                if (mode)
-                {
-                    selection = menu.sel_row;
-                    if (selection == 1)
-                        start = 2;
-                }
-                if (!start)
-                {
-                    if (!mode)
-                    {
-                        selection = menu.sel_row;
-                        if (selection == 1)
-                            options = 1;
-                    }
-                    if (!options && mode)
-                    {
-                        selection = menu.sel_row;
-                        if (selection == 2)
-                            options = 1;
-                    }
-                }
-            }
+            else if (mode && selection == 1)
+                start = 2;
+            else if (selection == *counts - 1)
+                options = 1;
             if (start)
             {
                 menu_play_confirm_sound();
@@ -949,7 +965,7 @@ uint32 menu_initialize(void)
     actors_reset_health();
     level_transition.continues = 0;
     pad_refresh_ports();
-    if (title_menu_run())
+    if (!netplay_skip_intro() && title_menu_run())
         return 1;
     loading_begin(64);
     level_reset();
@@ -1028,6 +1044,9 @@ uint32 menu_initialize(void)
     menu.last_combo_break[0] = 0;
     menu.loaded_game.ready = 0;
     menu.sel_row = 0;
+#if USE_NET
+    netplay_menu_enter();
+#endif
     character_menu.ready_mask = 0;
     menu.skip_scene = 0;
     return 0;
@@ -1041,10 +1060,17 @@ uint32 menu_run(void)
     game_services.frontend_frame = NULL;
     if (timeout)
         return 1;
-    do
+#if USE_NET
+    if (netplay_restoring())
+        netplay_prepare_world();
+    else
+#endif
     {
-        menu_prepare_frame();
-    } while (!menu_update_selection_frame(&retained_s3));
+        do
+        {
+            menu_prepare_frame();
+        } while (!menu_update_selection_frame(&retained_s3));
+    }
     pad_stream_reset();
     sound_voices_stop_all();
     return 0;

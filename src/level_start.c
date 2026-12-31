@@ -1,4 +1,5 @@
 #include "game.h"
+#include "netplay.h"
 #include "hd.h"
 
 LEVEL_START level_starts[LEVEL_START_COUNT];
@@ -59,6 +60,7 @@ uint32 level_start_players(void)
     camera.velocity.z.bits = 0;
     camera.velocity.y.bits = 0;
     camera.velocity.x.bits = 0;
+    netplay_camera_reset();
     camera.pos.x.bits = x;
     camera.pos.z.bits = z;
     return 0xfe800000u;

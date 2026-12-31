@@ -2,6 +2,7 @@
 #include <string.h>
 
 #include "game.h"
+#include "netplay.h"
 #include "psx.h"
 
 PAD_GAME_STATE pad_game;
@@ -285,7 +286,19 @@ PAD_MENU_STATE pad_menu;
 void pad_host_init(void)
 {
     PadInit(0);
-    PadInitDirect((uint8 *)&pad_reports[0], (uint8 *)&pad_reports[1]);
+    PAD_REPORT *reports = pad_reports;
+#if USE_NET
+    if (netplay_active())
+    {
+        /* keep SDK polling separate from the synchronized pair */
+        reports = netplay_local;
+        for (int i = 0; i < 2; i++)
+        {
+            pad_reports[i] = (PAD_REPORT){.id = 0x41, .buttons = 0xffff};
+        }
+    }
+#endif
+    PadInitDirect((uint8 *)&reports[0], (uint8 *)&reports[1]);
     PadStartCom();
     pad_host.enabled = 1;
 }
@@ -295,12 +308,17 @@ void pad_host_publish(uint32 connected, uint32 buttons0, uint32 buttons1)
     uint32 i, buttons[PAD_PLAYER_COUNT] = {buttons0, buttons1};
     if (!pad_host.enabled)
         return;
+    PAD_REPORT *reports = pad_reports;
+#if USE_NET
+    if (netplay_active())
+        reports = netplay_local;
+#endif
     for (i = 0; i < 2; ++i)
     {
         /* keep keyboard and d-pad movement digital alongside analog sticks */
         sint32 port = i << 4;
         sint32 mode = (buttons[i] & 0xf0u) == 0;
-        if (connected > i && (pad_reports[i].id >> 4) != (mode ? 7 : 4) && PadInfoMode(port, 2, 0) == 7)
+        if (connected > i && (reports[i].id >> 4) != (mode ? 7 : 4) && PadInfoMode(port, 2, 0) == 7)
             PadSetMainMode(port, mode, 0);
         pad_publish(i, connected > i, ~buttons[i]);
     }

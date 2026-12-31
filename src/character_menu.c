@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "game.h"
+#include "netplay.h"
 
 static const char pair_names_french[] = "%s ET %s";
 static const char pair_names_german[] = "%s UND %s";
@@ -91,7 +92,7 @@ sint32 character_menu_update(void)
         pad_menu.prev[i] = raw;
         cancel = *edge;
         pad_menu.last_raw = raw;
-        if (cancel & 0x1000)
+        if ((cancel & 0x1000) && netplay_local_exit(i))
         {
             menu.callback = &menu_callback_main;
             character_menu.ready_mask = 0;

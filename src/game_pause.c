@@ -1,14 +1,22 @@
 #include "game.h"
+#include "netplay.h"
 #include "platform.h"
 
 /* Player pause bits0/1 and disconnected-controller bits2/3 */
 uint8 game_pause_flags;
 
+static void pause_draw_scene(void)
+{
+    netplay_view_begin();
+    frame_prepare();
+    disp_draw_scene();
+    netplay_view_end();
+}
+
 static void pause_frame(void)
 {
     pause_refresh_pad();
-    frame_prepare();
-    disp_draw_scene();
+    pause_draw_scene();
     hud_update();
 }
 
@@ -49,8 +57,7 @@ static sint32 pause_select(uint32 player, uint32 pad)
         pause_connection(player);
         choice = pause_choice(buttons, choice);
         text_gradient_update();
-        frame_prepare();
-        disp_draw_scene();
+        pause_draw_scene();
         right = text_width(localization.text[LOCAL_TEXT_QUIT]);
         left = text_width(localization.text[LOCAL_TEXT_CONTINUE]);
         x = (sint32)(320u - (uint32)right - (uint32)left) >> 1;
@@ -78,8 +85,7 @@ static sint32 pause_select(uint32 player, uint32 pad)
         pause_connection(player);
         choice = pause_choice(buttons, choice);
         text_gradient_update();
-        frame_prepare();
-        disp_draw_scene();
+        pause_draw_scene();
         text_center(localization.text[LOCAL_TEXT_QUIT_ASK], 150);
         text_draw_gradient(localization.text[LOCAL_TEXT_YES], 110, 160, choice ? &text_inactive_gradient : &text_active_gradient);
         text_draw_gradient(localization.text[LOCAL_TEXT_NO], 170, 160, choice == 1 ? &text_active_gradient : &text_inactive_gradient);
@@ -88,7 +94,11 @@ static sint32 pause_select(uint32 player, uint32 pad)
     } while (!(buttons & 0x4000u));
     menu_play_confirm_sound();
     if (!choice)
-        return 1;
+    {
+        if (netplay_local_exit(player))
+            return 1;
+        game_pause_flags = 0;
+    }
     return 0;
 }
 

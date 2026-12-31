@@ -1,6 +1,7 @@
 #include <stdio.h>
 
 #include "game.h"
+#include "netplay.h"
 
 void stage_update(void)
 {
@@ -569,10 +570,12 @@ sint32 game_update_frame_prefix(void)
     game_session.tick = tick;
     if ((sint32)tick > 0x40000)
         game_session.tick = 0x10000;
+    netplay_view_begin();
     frame_prepare();
     world_objects_draw();
     characters_draw();
     dynamic_objects_draw();
+    netplay_view_end();
     player_update();
     npc_update();
     stage_update();
@@ -580,7 +583,9 @@ sint32 game_update_frame_prefix(void)
     transform_identity();
     transform_pitch(camera.angles.pitch);
     transform_yaw(camera.angles.yaw);
+    netplay_view_begin();
     effects_draw();
+    netplay_view_end();
     effects_update();
     dynamic_objects_update();
     /* 14F14..14F30: nullsub46, stop voices, reset input, return4 */

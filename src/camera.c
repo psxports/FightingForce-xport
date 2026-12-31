@@ -1,6 +1,7 @@
 #include <stddef.h>
 
 #include "game.h"
+#include "netplay.h"
 
 CAMERA camera;
 CAMERA_STAGE_REFERENCE camera_stage_refs[CAMERA_STAGE_COUNT];
@@ -60,13 +61,15 @@ sint32 camera_update(void)
     result = (sint32)((target_pitch - pitch + 15) << 16) >> 21;
     camera.angles.yaw_bits = (uint16)yaw;
     camera.angles.pitch_bits = (uint16)(pitch + result);
+    netplay_camera_step();
     return result;
 }
 
 sint32 camera_update_target(void)
 {
     FUNCTION_MARKER(0x800476e8, "GAME.EXE");
-    uint32 radius = camera.tracking.radius + 1280;
+    const uint32 distance = 1280;
+    uint32 radius = camera.tracking.radius + distance;
     uint32 angle = camera.angles.yaw_bits >> 5;
     uint32 diff, bit, x, z, bearing;
     sint32 i;
@@ -87,6 +90,7 @@ sint32 camera_update_target(void)
     x = camera.tracking.center.x.bits;
     camera.target.x.bits = x + s * radius;
     camera.target.z.bits = z - c * radius;
+    netplay_camera_target(s * distance, 0u - c * distance);
     for (i = 2; i < 8; i++)
     {
         bit = 1 << i;
