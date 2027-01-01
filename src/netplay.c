@@ -13,13 +13,15 @@
     #include "net.h"
     #include "netplay.h"
     #include "netplay_world.h"
+    #include "netplay_inputs.h"
 
 enum
 {
     ROOM_PRESETS = LEVEL_NAME_END_SEQUENCE * GAME_DIFFICULTY_COUNT
 };
 
-static const NET_SESSION_CONFIG config = {"fightingforce", "FFRM", "FFPK", "FFLN", 5, ROOM_PRESETS, 1, 0x46464332, 37846, xport_frame, .manual_handoff = 0, .fast_recovery = 1};
+/* compact framing only, every fixed input still carries the preceding checksum */
+static const NET_SESSION_CONFIG config = {"fightingforce", "FFRM", "FFPK", "FFLN", 9, ROOM_PRESETS, 1, 0x46464332, 37846, xport_frame, .manual_handoff = 0, .fast_recovery = 1, .compact = NET_SESSION_SPARSE};
 static NET_SESSION *session, *routes[2];
 static int playing, returning, trace;
 static const char *notice;
@@ -129,14 +131,11 @@ enum
 
 static struct
 {
-    uint32 match, epoch, remote, generation, serial, received;
+    uint32 match, epoch, remote, generation, serial;
     int slot, invalid, loaded, mode, started, resumed;
     uint32 stage, fighters;
 
-    struct
-    {
-        uint32 input, check;
-    } queue[2];
+    COOP_INPUTS inputs;
 } sync;
 
 static struct
@@ -305,14 +304,8 @@ static void receive(uint32 token, uint32 tick, uint32 input, uint32 check)
     }
     if (sync.mode == ALONE || (!sync.serial && sync.mode == RESTORING))
         return;
-    if (tick != sync.received + 1 || tick > sync.serial + 1)
-    {
+    if (!coop_receive(&sync.inputs, sync.serial, tick, input, check))
         sync.invalid = 1;
-        return;
-    }
-    sync.received = tick;
-    sync.queue[tick & 1].input = input;
-    sync.queue[tick & 1].check = check;
 }
 
 void netplay_restart(void)
@@ -326,6 +319,7 @@ void netplay_restart(void)
     }
     const NET_SESSION_VIEW *view = net_session_view(session);
     memset(&sync, 0, sizeof(sync));
+    coop_reset(&sync.inputs, 0);
     sync.match = view->match;
     sync.epoch = view->room.directory.epoch;
     sync.slot = view->token != view->room.directory.host;
@@ -438,9 +432,9 @@ void netplay_prepare_world(void)
 
 static void reset_commands(uint32 tick)
 {
-    sync.serial = sync.received = tick;
+    sync.serial = tick;
     sync.invalid = 0;
-    memset(sync.queue, 0, sizeof(sync.queue));
+    coop_reset(&sync.inputs, tick);
 }
 
 /* stop between simulation frames until the new peer confirms the exact world */
@@ -560,7 +554,10 @@ int netplay_exchange(void)
     uint32 input = pad->buttons | (axes << 16);
     uint32 check = simulation_check();
     uint32 tick = ++sync.serial;
-    int sent = 0;
+    if (tick > COOP_LAST_TICK)
+        return end_match("MATCH TOO LONG");
+    COOP_INPUTS *p = &sync.inputs;
+    uint32 wire = sync.mode == PAIRED ? coop_sample(p, tick, input, check) : 0;
     /* allow the directory to expire a silent member before abandoning the match */
     uint64 deadline = xport_frame() + (session == routes[1] ? 115 : 30) * FIELD_RATE;
     while (xport_frame() < deadline)
@@ -584,18 +581,22 @@ int netplay_exchange(void)
             apply_pad(!sync.slot, other);
             return 1;
         }
-        if (!sent && view->prepared)
-            sent = send_command(tick, input, check);
-        if (sent && sync.received >= tick)
+        if (wire && view->prepared && send_command(wire, p->frame[tick & 3].local, coop_wire_proof(p, tick, wire)))
         {
-            if (sync.queue[tick & 1].check != check)
+            p->sent = tick;
+            wire = 0;
+        }
+        if (!wire && p->received >= tick - 1)
+        {
+            uint32 previous = p->verified;
+            if (!coop_verify(p, tick) || p->verified < tick - 1)
                 return end_match("GAME OUT OF SYNC");
-            /* the exchanged checksum describes the world before this input */
-            if (tick > 1 && view->token != view->room.directory.host && sync.remote == view->room.directory.host && net_session_command_confirmed(session, sync.match, tick - 1) == NET_OK && trace && !(tick % 60))
-                fprintf(stderr, "REPLICA %u epoch %u\n", tick - 1, sync.epoch);
-            uint32 other = sync.queue[tick & 1].input;
-            apply_pad(sync.slot, input);
-            apply_pad(!sync.slot, other);
+            /* checks describe the completed world preceding the input */
+            if (p->verified > previous && p->verified > 1 && view->token != view->room.directory.host && sync.remote == view->room.directory.host &&
+                net_session_command_confirmed(session, sync.match, p->verified - 1) == NET_OK && trace && !(tick % 60))
+                fprintf(stderr, "REPLICA %u epoch %u\n", p->verified - 1, sync.epoch);
+            apply_pad(sync.slot, p->frame[(tick - 1) & 3].local);
+            apply_pad(!sync.slot, p->frame[(tick - 1) & 3].remote);
             if (trace)
             {
                 fprintf(stderr, "FFNET %u %u %u %u %u %u %u %u %08x %04x %04x %d %d %d %d\n", tick, game_session.stage, game_session.tick, game_session.mode, game_session.player_count, menu.sel_row, character_menu.ready_mask, game_pause_flags, check, pad_reports[0].buttons, pad_reports[1].buttons, actor_positions[0].x.bits, actor_positions[0].z.bits, actor_positions[1].x.bits, actor_positions[1].z.bits);
